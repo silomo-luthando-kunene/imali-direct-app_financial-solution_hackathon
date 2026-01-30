@@ -1,0 +1,52 @@
+# app/main.py (updated)
+
+from fastapi import FastAPI, BackgroundTasks, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from .schemas import UserAction
+# Import the new P2P function alongside your existing imports
+from .logic import calculate_retention_score, trigger_mno_reward, send_to_peer 
+
+app = FastAPI(title="Imali Direct: Behavioral Engine")
+
+# [CORS middleware configuration remains the same]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/")
+def read_root():
+    return {"status": "Imali Direct Engine Active"}
+
+@app.post("/v1/transaction")
+async def process_transaction(data: UserAction, background_tasks: BackgroundTasks):
+    if not data.consent_given:
+        raise HTTPException(status_code=403, detail="Consent Required [SARB Directive]")
+
+    # ⚠️ NEW P2P CONDITIONAL LOGIC:
+    if data.action_type == "send":
+        # Process P2P transfer immediately
+        transaction_result = send_to_peer(data.user_id, data.phone_number, data.amount)
+        return {
+            "user_id": data.user_id,
+            "action": "P2P Send",
+            "status_message": transaction_result
+        }
+    
+    # Existing 'Save'/'Receive'/'Other' Logic below this point
+    score = calculate_retention_score(data.user_id, data.amount)
+
+    if data.action_type == "save" and score > 0.7:
+        background_tasks.add_task(trigger_mno_reward, data.user_id)
+        reward_status = "Incentive Dispatched"
+    else:
+        reward_status = "Monitoring Behavior (No MNO reward yet)"
+
+    return {
+        "user_id": data.user_id,
+        "behavior_score": score,
+        "reward_status": reward_status,
+        "action": data.action_type
+    }

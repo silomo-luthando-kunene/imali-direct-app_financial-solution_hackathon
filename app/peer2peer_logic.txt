@@ -1,0 +1,34 @@
+# app/logic.py (updated)
+
+import random
+
+# Existing ML Mock Function:
+def calculate_retention_score(user_id: str, amount: float):
+    # higher savings = higher retention score - we look a balance 
+    score = random.uniform(0.5, 0.95) 
+    return round(score, 2)
+
+# Existing MNO Service Mock Function:
+def trigger_mno_reward(user_id: str):
+    print(f"--- MNO API GATEWAY ---")
+    print(f"ACTION: Sending 500MB Data Reward")
+    print(f"TARGET: User {user_id}")
+    print(f"STATUS: SUCCESS")
+    return True
+
+# ⚠️ NEW P2P LOGIC ADDED HERE:
+def send_to_peer(sender_id: str, recipient_phone: str, amount: float):
+    """
+    Simulates the immediate P2P transfer of funds, avoiding the middleman bank.
+    In a real app, this would deduct funds from sender DB and credit recipient DB.
+    """
+    print(f"--- P2P TRANSACTION ENGINE ---")
+    print(f"Transfer initiated from {sender_id}")
+    print(f"Transferring R{amount} to {recipient_phone}")
+    # We assume success for a hackathon demo
+    status_code = 200 
+    if status_code == 200:
+        return f"R{amount} successfully sent to {recipient_phone}"
+    else:
+        # If we had real bank/blockchain integration, we'd handle network errors here
+        return "Transaction failed due to network error."
