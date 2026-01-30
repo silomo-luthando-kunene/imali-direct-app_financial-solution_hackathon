@@ -1,1 +1,7 @@
 #uvicorn main:app --reload
+fastapi
+uvicorn
+pydantic
+python-dotenv
+requests
+httpx
